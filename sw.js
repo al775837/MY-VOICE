@@ -1,4 +1,4 @@
-const CACHE='myvoice-0.2.3-recovery';
+const CACHE='myvoice-0.2.4';
 const ROOT=self.registration.scope;
 const FILES=['./','./index.html','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(FILES.map(p=>new Request(new URL(p,ROOT),{cache:'reload'})));})()));
