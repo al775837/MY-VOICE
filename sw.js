@@ -1,4 +1,4 @@
-const CACHE='myvoice-0.2.2-fixed';
+const CACHE='myvoice-0.2.3';
 const FILES=['./','./index.html','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(FILES.map(p=>new Request(new URL(p,self.registration.scope),{cache:'reload'})));})());});
 self.addEventListener('activate',e=>{e.waitUntil(self.clients.claim());});
