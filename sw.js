@@ -1,6 +1,7 @@
-const CACHE='myvoice-0.2.3';
+const CACHE='myvoice-0.2.3-recovery';
+const ROOT=self.registration.scope;
 const FILES=['./','./index.html','./manifest.webmanifest','./icon.svg'];
-self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(FILES.map(p=>new Request(new URL(p,self.registration.scope),{cache:'reload'})));})());});
-self.addEventListener('activate',e=>{e.waitUntil(self.clients.claim());});
-self.addEventListener('message',e=>{if(e.data==='ACTIVATE')self.skipWaiting();});
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||!FILES.some(p=>new URL(p,self.registration.scope).href===e.request.url))return;e.respondWith((async()=>{const c=await caches.open(CACHE);return (await c.match(e.request))||fetch(e.request);})());});
+self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(FILES.map(p=>new Request(new URL(p,ROOT),{cache:'reload'})));})()));
+self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
+self.addEventListener('message',event=>{if(event.data==='ACTIVATE')event.waitUntil(self.skipWaiting());});
+self.addEventListener('fetch',event=>{const req=event.request;if(req.method!=='GET'||!req.url.startsWith(ROOT))return;const url=new URL(req.url);if(url.pathname.endsWith('/version.json')||url.pathname.endsWith('/sw.js'))return;if(req.mode==='navigate'){event.respondWith((async()=>{const cache=await caches.open(CACHE);try{const response=await fetch(req,{cache:'no-store'});if(response.ok){await cache.put(new URL('./index.html',ROOT),response.clone());return response;}}catch(e){}return (await cache.match(new URL('./index.html',ROOT)))||(await cache.match(ROOT))||Response.error();})());return;}if(FILES.some(p=>new URL(p,ROOT).href===req.url))event.respondWith((async()=>{const cache=await caches.open(CACHE);return (await cache.match(req))||fetch(req);})());});
